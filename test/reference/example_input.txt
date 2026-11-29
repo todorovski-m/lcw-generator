@@ -1,0 +1,14 @@
+! tmax (us)   dt (us)
+  100.0       0.01
+! keyword  parameters (kA, us, kA/us)
+RAMP     31.0  3.0   77.5
+DEXP     31.0  3.0   77.5
+HEIDLER  31.0  3.0   77.5  10
+HEIDLER  31.0  3.0   77.5  2
+CIGRE    31.0  26.0  3.8   77.5
+CIGMED   31.0  77.5
+CIGMED   100.0 77.5
+DP1      1.0   0.0
+DP2      1.0   0.0
+SU1      1.0   0.0
+SU2      1.0   0.0

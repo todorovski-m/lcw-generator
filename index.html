@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning Current Waveforms</title>
+<meta name="description" content="Generator of lightning current waveforms: linear ramp, double exponential, Heidler, CIGRE concave front, CIGRE TB 839 double-peaked and subsequent strokes.">
+<link rel="stylesheet" href="vendor/uPlot.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Lightning current waveforms</h1>
+    <p class="lead">Ramp, double exponential, Heidler, CIGRE concave front and the CIGRE TB&nbsp;839
+      double-peaked and subsequent-stroke waveforms. Everything is computed in your browser.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="h-input">
+    <div class="card-head">
+      <h2 id="h-input">Waveforms</h2>
+      <div class="actions">
+        <button type="button" id="btn-example" class="ghost">Load example</button>
+        <button type="button" id="btn-link" class="ghost">Copy link</button>
+      </div>
+    </div>
+
+    <div class="globals">
+      <label>t<sub>max</sub> <input id="tmax" class="num" inputmode="decimal" aria-label="tmax in microseconds"> µs</label>
+      <label>Δt <input id="dt" class="num" inputmode="decimal" aria-label="time step in microseconds"> µs</label>
+      <fieldset class="t2ref">
+        <legend>T<sub>2</sub> of Heidler and double exponential measured from</legend>
+        <label><input type="radio" name="t2ref" value="t0" checked> t = 0</label>
+        <label><input type="radio" name="t2ref" value="O1"> virtual origin O<sub>1</sub> (IEC 62305-1)</label>
+      </fieldset>
+    </div>
+
+    <div id="warnings" class="warnings" hidden></div>
+    <ol id="rows" class="rows"></ol>
+    <button type="button" id="btn-add" class="add">+ Add waveform</button>
+  </section>
+
+  <section class="card" aria-labelledby="h-plot">
+    <div class="card-head">
+      <h2 id="h-plot">Plot</h2>
+      <div class="actions">
+        <div class="seg" role="tablist" aria-label="Plot view">
+          <button type="button" role="tab" data-view="full" aria-selected="true">Full</button>
+          <button type="button" role="tab" data-view="front" aria-selected="false">Front</button>
+          <button type="button" role="tab" data-view="norm" aria-selected="false">Normalized, aligned at t<sub>90</sub></button>
+        </div>
+        <label class="small">window <input id="front" class="num short" inputmode="decimal" value="20"> µs</label>
+      </div>
+    </div>
+    <div id="status" class="status" aria-live="polite"></div>
+    <div id="chart" class="chart"></div>
+    <p class="hint">Drag to zoom, double-click to reset. Click a legend entry to hide or show a curve.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-params">
+    <div class="card-head">
+      <h2 id="h-params">Front parameters</h2>
+      <div class="actions">
+        <button type="button" id="dl-currents" class="ghost">currents.txt</button>
+        <button type="button" id="dl-params" class="ghost">parameters.txt</button>
+        <button type="button" id="dl-zip" class="ghost">cur_XX.txt (zip)</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="params"></table></div>
+    <p class="hint">Measured numerically on each waveform: I<sub>p1</sub> first peak, I<sub>max</sub> largest
+      value, t<sub>p1</sub> time of the first peak, t<sub>d10</sub> = T<sub>10</sub>/0.8,
+      t<sub>d30</sub> = T<sub>30</sub>/0.6, t<sub>m</sub> = I<sub>p1</sub>/S<sub>m</sub>, S<sub>m</sub> maximum
+      steepness, S<sub>N</sub> = S<sub>m</sub>t<sub>d30</sub>/I<sub>p1</sub>, t<sub>h</sub> time to half value
+      from t = 0.</p>
+  </section>
+
+  <details class="card about">
+    <summary><h2>About the waveforms</h2></summary>
+    <dl>
+      <dt>Linear ramp</dt>
+      <dd>Rises linearly to I<sub>p</sub> in t<sub>f</sub>, then falls linearly through I<sub>p</sub>/2 at
+        t<sub>h</sub> (from t = 0) and stays at zero after 2t<sub>h</sub> − t<sub>f</sub>.</dd>
+      <dt>Double exponential</dt>
+      <dd>i = I<sub>p</sub>A(e<sup>−Bt</sup> − e<sup>−Ct</sup>). B and C are fitted so that
+        T<sub>1</sub> = T<sub>10</sub>/0.8 and T<sub>2</sub> are met exactly and the peak is exactly I<sub>p</sub>.</dd>
+      <dt>Heidler</dt>
+      <dd>i = (I<sub>p</sub>/η)(t/τ<sub>1</sub>)<sup>n</sup>/(1 + (t/τ<sub>1</sub>)<sup>n</sup>)e<sup>−t/τ<sub>2</sub></sup>.
+        τ<sub>1</sub> and τ<sub>2</sub> are fitted to T<sub>1</sub> = T<sub>10</sub>/0.8 and T<sub>2</sub>;
+        η gives the peak exactly I<sub>p</sub>.</dd>
+      <dt>CIGRE concave front</dt>
+      <dd>CIGRE TB 63 / TB 839 closed form from I, S<sub>m</sub>, t<sub>d30</sub> = T<sub>30</sub>/0.6 and
+        t<sub>h</sub>: front A t + B t<sup>n</sup> up to the 90 % instant t<sub>n</sub>, then the TB 63
+        double-exponential tail. The peak is slightly below I, a property of the expression.
+        “CIGRE median” takes S<sub>m</sub> = 6.50 I<sup>0.375</sup> and t<sub>d30</sub> = 0.906 I<sup>0.411</sup>.</dd>
+      <dt>Double-peaked and subsequent strokes</dt>
+      <dd>Sums of seven (DP1, DP2) and two (SU1, SU2) Heidler functions with the constants of CIGRE TB 839,
+        Tables 10-2 and 10-4. The time scale multiplies all time constants; a first peak I<sub>p</sub> &gt; 0
+        scales all amplitudes.</dd>
+      <dt>T<sub>2</sub></dt>
+      <dd>The time to half value of the Heidler and double-exponential functions is measured from t = 0 or
+        from the virtual origin O<sub>1</sub> (where the line through the 10 % and 90 % points crosses zero).
+        t<sub>h</sub> of the ramp and of the CIGRE waveform is always from t = 0.</dd>
+      <dt>Files</dt>
+      <dd><code>currents.txt</code>: time and current of all waveforms, one column each;
+        <code>cur_XX.txt</code>: one file per waveform (XX = row number);
+        <code>parameters.txt</code>: the front parameters of the table. Units µs and kA.</dd>
+    </dl>
+  </details>
+</main>
+
+<footer class="wrap foot">Lightning current waveform generator · computed locally in the browser</footer>
+
+<script src="vendor/uPlot.iife.min.js"></script>
+<script src="js/waveforms.js"></script>
+<script src="js/files.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
