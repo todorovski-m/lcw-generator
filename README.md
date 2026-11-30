@@ -6,11 +6,14 @@ median), CIGRE TB 839 double-peaked and subsequent strokes. Nothing is sent
 to a server; there is no build step and no dependency besides the bundled
 uPlot chart library.
 
+**Open the app: https://todorovski-m.github.io/lcw-generator/**
+
 ## Use
 
-Open `index.html` in a browser (double-click works, also offline), or serve
-the folder with any static web server, e.g. `python3 -m http.server` in this
-folder and open http://localhost:8000.
+Use it online at the link above, or locally: open `index.html` in a browser
+(double-click works, also offline), or serve the folder with any static web
+server, e.g. `python3 -m http.server` in this folder and open
+http://localhost:8000.
 
 - One row per waveform: choose the type and enter its parameters
   (units kA, µs, kA/µs). Rows that cannot be computed show the reason.
