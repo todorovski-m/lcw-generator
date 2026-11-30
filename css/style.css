@@ -48,6 +48,9 @@ body {
 h1 { font-size: 1.55rem; margin: 0 0 4px; letter-spacing: -0.01em; }
 h2 { font-size: 1.05rem; margin: 0; }
 .top { padding: 22px 0 10px; }
+.top-row { display: flex; gap: 12px 20px; align-items: flex-start; justify-content: space-between; }
+.theme { flex: none; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .lead { margin: 0; color: var(--muted); max-width: 760px; }
 
 .card {
@@ -148,4 +151,6 @@ td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; m
   .row .fields { grid-column: 2 / -1; grid-row: 2; }
   .row .del { grid-column: 3; grid-row: 1; }
   .t2ref legend { float: none; }
+  .top-row { flex-direction: column-reverse; }
+  .theme { align-self: flex-end; }
 }

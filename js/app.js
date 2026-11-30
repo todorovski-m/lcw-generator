@@ -186,7 +186,7 @@
   function syncGlobals() {
     $("tmax").value = state.tmax; $("dt").value = state.dt; $("front").value = state.front;
     for (const r of document.querySelectorAll('input[name="t2ref"]')) r.checked = r.value === state.t2ref;
-    for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-selected", String(b.dataset.view === state.view));
+    for (const b of document.querySelectorAll(".seg [data-view]")) b.setAttribute("aria-selected", String(b.dataset.view === state.view));
   }
 
   // -------------------------------------------------------------- compute
@@ -340,7 +340,7 @@
   for (const r of document.querySelectorAll('input[name="t2ref"]')) {
     r.addEventListener("change", () => { state.t2ref = r.value; renderRows(); schedule(0); });
   }
-  for (const b of document.querySelectorAll(".seg button")) {
+  for (const b of document.querySelectorAll(".seg [data-view]")) {
     b.addEventListener("click", () => { state.view = b.dataset.view; syncGlobals(); drawChart(); saveHash(); });
   }
   $("btn-add").addEventListener("click", () => {
@@ -372,6 +372,27 @@
     rt = setTimeout(() => { if (chart) chart.setSize({ width: Math.max(chartEl.clientWidth, 280), height: 380 }); }, 100);
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawChart);
+
+  // light/dark theme: auto (system), light or dark; remembered in this browser
+  function setTheme(choice, save) {
+    const root = document.documentElement;
+    if (choice === "light" || choice === "dark") root.setAttribute("data-theme", choice);
+    else { root.removeAttribute("data-theme"); choice = "auto"; }
+    for (const b of document.querySelectorAll("[data-theme-choice]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice));
+    }
+    if (save) {
+      try {
+        if (choice === "auto") localStorage.removeItem("lcw-theme");
+        else localStorage.setItem("lcw-theme", choice);
+      } catch (e) { /* storage blocked: the choice lasts until the page is closed */ }
+    }
+    drawChart();                       // the chart reads its colors from the theme
+  }
+  for (const b of document.querySelectorAll("[data-theme-choice]")) {
+    b.addEventListener("click", () => setTheme(b.dataset.themeChoice, true));
+  }
+  setTheme(document.documentElement.getAttribute("data-theme") || "auto", false);
 
   // a link pasted into the address bar of an open page changes only the hash
   let lastHash = "";

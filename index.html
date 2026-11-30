@@ -5,15 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lightning Current Waveforms</title>
 <meta name="description" content="Generator of lightning current waveforms: linear ramp, double exponential, Heidler, CIGRE concave front, CIGRE TB 839 double-peaked and subsequent strokes.">
+<script>
+  /* apply a saved light/dark choice before the page is drawn (no flash) */
+  try {
+    var t = localStorage.getItem("lcw-theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="vendor/uPlot.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="wrap">
-    <h1>Lightning current waveforms</h1>
-    <p class="lead">Ramp, double exponential, Heidler, CIGRE concave front and the CIGRE TB&nbsp;839
-      double-peaked and subsequent-stroke waveforms. Everything is computed in your browser.</p>
+  <div class="wrap top-row">
+    <div>
+      <h1>Lightning current waveforms</h1>
+      <p class="lead">Ramp, double exponential, Heidler, CIGRE concave front and the CIGRE TB&nbsp;839
+        double-peaked and subsequent-stroke waveforms. Everything is computed in your browser.</p>
+    </div>
+    <div class="seg theme" role="group" aria-label="Color theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
   </div>
 </header>
 

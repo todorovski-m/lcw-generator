@@ -25,6 +25,8 @@ folder and open http://localhost:8000.
   (the table) and all `cur_XX.txt` (one file per waveform, zip).
 - "Copy link" puts the whole input, the T2 reference and the plot view in
   the URL, to share a set of waveforms.
+- Theme: Auto (follows the system), Light or Dark, top right; the choice is
+  remembered in the browser (localStorage), not in the link.
 
 ## Layout
 
