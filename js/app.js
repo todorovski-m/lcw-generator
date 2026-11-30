@@ -12,8 +12,12 @@
   const fT2 = () => F("T2", "T<sub>2</sub>", "µs", "time to half value", 77.5);
   const fth = () => F("th", "t<sub>h</sub>", "µs", "time to half value, from t = 0", 77.5);
   const fI = () => F("I", "I", "kA", "nominal peak current", 31);
-  const tbFields = () => [F("ts", "time scale", "", "multiplies all time constants; 1 = as published", 1),
-                          F("Ip", "I<sub>p1</sub>", "kA", "first peak; 0 = as published", 0)];
+  // TB 839 waveforms: the first peak is optional; empty = amplitudes as in TB 839
+  const tbFields = () => [F("ts", "time scale", "", "multiplies all time constants; 1 = as in TB 839", 1),
+                          { ...F("Ip", "I<sub>p1</sub>", "kA",
+                                 "first peak; leave empty for the amplitudes as in TB 839", ""), optional: true }];
+  // first peak of each TB 839 waveform with the published amplitudes (any time scale)
+  const TB839_IP1 = { DP1: "40.07", DP2: "27.70", SU1: "12.01", SU2: "15.99" };
   const TYPES = {
     RAMP:    { label: "Linear ramp", fields: [fIp(), F("tf", "t<sub>f</sub>", "µs", "front time", 3), fth()] },
     DEXP:    { label: "Double exponential", fields: [fIp(), fT1(), fT2()] },
@@ -51,7 +55,12 @@
     const fields = TYPES[type].fields;
     return { key: defaultKey(type), raw: fields.map((f) => String(f.def)) };
   }
-  const values = (w) => w.raw.map(parseNum);
+  // an empty optional field (TB 839 first peak) is 0 = no scaling
+  const values = (w) => {
+    const fields = TYPES[typeOf(w.key)].fields;
+    return w.raw.map((r, i) => (fields[i] && fields[i].optional && String(r).trim() === "" ? 0 : parseNum(r)));
+  };
+  const isBad = (f, v) => !(f.optional && String(v).trim() === "") && !Number.isFinite(parseNum(v));
   const inp = () => ({ tmax: parseNum(state.tmax), dt: parseNum(state.dt),
                        waves: state.waves.map((w) => ({ key: w.key, values: values(w) })) });
 
@@ -93,7 +102,7 @@
         o.value = d; o.textContent = d; if (d === w.key) o.selected = true;
         ds.appendChild(o);
       }
-      ds.addEventListener("change", () => { w.key = ds.value; schedule(); });
+      ds.addEventListener("change", () => { w.key = ds.value; renderRows(); schedule(); });
       tdiv.appendChild(ds);
     }
     li.appendChild(tdiv);
@@ -109,11 +118,13 @@
       const inpEl = document.createElement("input");
       inpEl.className = "num"; inpEl.inputMode = "decimal";
       inpEl.value = w.raw[i] ?? "";
+      if (f.optional && TB839_IP1[w.key]) inpEl.placeholder = `${TB839_IP1[w.key]} (TB 839)`;
+      if (f.optional) inpEl.classList.add("wide");
       inpEl.setAttribute("aria-label", `${f.name} (${title})${f.unit ? " in " + f.unit : ""}`);
-      inpEl.classList.toggle("bad", !Number.isFinite(parseNum(inpEl.value)));
+      inpEl.classList.toggle("bad", isBad(f, inpEl.value));
       inpEl.addEventListener("input", () => {
         w.raw[i] = inpEl.value;
-        inpEl.classList.toggle("bad", !Number.isFinite(parseNum(inpEl.value)));
+        inpEl.classList.toggle("bad", isBad(f, inpEl.value));
         schedule();
       });
       lab.innerHTML = f.html + " ";
@@ -163,8 +174,11 @@
     if (t2ref) state.t2ref = t2ref;
     state.waves = p.waves.map((w) => {
       const fields = TYPES[typeOf(w.key)].fields;
-      return { key: w.key, raw: fields.map((f, i) =>
-        (i < w.values.length ? String(w.values[i]) : (TYPES[typeOf(w.key)].datasets ? String(f.def) : ""))) };
+      return { key: w.key, raw: fields.map((f, i) => {
+        if (i >= w.values.length) return TYPES[typeOf(w.key)].datasets ? String(f.def) : "";
+        if (f.optional && w.values[i] === 0) return "";       // 0 = as in TB 839
+        return String(w.values[i]);
+      }) };
     });
     syncGlobals(); renderRows(); schedule(0);
   }
